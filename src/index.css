@@ -1,0 +1,227 @@
+@import "tailwindcss";
+
+@theme {
+  --color-union-red: #B51224;
+  --color-union-dark: #800D1B;
+  --color-union-charcoal: #222222;
+  --color-union-surface: #F5F5F5;
+  --font-sans: "Noto Sans Sinhala", "Noto Sans Tamil", "Plus Jakarta Sans", "Iskoola Pota", "Nirmala UI", "Sinhala Sangam MN", "Sinhala MN", "Latha", "Tamil Sangam MN", "LKLUG", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Noto Sans Sinhala", "Noto Sans Tamil", "Nirmala UI", "Iskoola Pota", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Playfair Display", "Noto Sans Sinhala", "Noto Sans Tamil", "Iskoola Pota", "Nirmala UI", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #222222;
+    background-color: #ffffff;
+    scroll-padding-top: 2rem;
+    -webkit-text-size-adjust: 100%;
+    -moz-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Language-specific Unicode script rendering protection (prevents broken Sinhala/Tamil conjuncts & diacritic clipping) */
+  html[lang="si"] {
+    font-family: "Noto Sans Sinhala", "Iskoola Pota", "Nirmala UI", "Sinhala Sangam MN", "Sinhala MN", "LKLUG", "Plus Jakarta Sans", sans-serif;
+  }
+
+  html[lang="ta"] {
+    font-family: "Noto Sans Tamil", "Latha", "Nirmala UI", "Tamil Sangam MN", "Tamil MN", "Lohit Tamil", "Plus Jakarta Sans", sans-serif;
+  }
+
+  html[lang="en"] {
+    font-family: "Plus Jakarta Sans", "Noto Sans Sinhala", "Noto Sans Tamil", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  /* Avoid negative letter-spacing on Sinhala & Tamil complex scripts so combining vowel marks never detach in Firefox/Safari */
+  html[lang="si"] h1,
+  html[lang="si"] h2,
+  html[lang="si"] h3,
+  html[lang="si"] p,
+  html[lang="si"] span,
+  html[lang="si"] a,
+  html[lang="si"] button,
+  html[lang="ta"] h1,
+  html[lang="ta"] h2,
+  html[lang="ta"] h3,
+  html[lang="ta"] p,
+  html[lang="ta"] span,
+  html[lang="ta"] a,
+  html[lang="ta"] button {
+    letter-spacing: normal;
+  }
+
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-top: 7.5rem;
+    }
+  }
+
+  /* Progressive enhancement: only apply text-wrap: balance on supporting browsers */
+  @supports (text-wrap: balance) {
+    h1, h2, h3 {
+      text-wrap: balance;
+    }
+  }
+
+  /* Consistent cross-browser form & button rendering across Safari, Firefox, Edge, Android */
+  button,
+  input,
+  select,
+  textarea {
+    font-family: inherit;
+  }
+
+  input,
+  select,
+  textarea {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  input[type="checkbox"] {
+    -webkit-appearance: checkbox;
+    appearance: checkbox;
+  }
+
+  input[type="radio"] {
+    -webkit-appearance: radio;
+    appearance: radio;
+  }
+
+  select {
+    -webkit-appearance: menulist;
+    appearance: auto;
+  }
+
+  /* Keyboard focus fallback for browsers without :focus-visible (Safari < 15.4) */
+  @supports not selector(:focus-visible) {
+    a:focus,
+    button:focus,
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid #B51224;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Sticky header Safari -webkit-sticky compatibility */
+.slptsu-sticky-header {
+  position: relative;
+}
+
+@media (min-width: 1024px) {
+  .slptsu-sticky-header {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 0;
+  }
+}
+
+/* Ribbon navigation smooth horizontal touch scroll on iOS Safari & Android browsers */
+.ribbon-nav-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Ribbon navigation fallback for legacy browsers lacking Flexbox */
+@supports not (display: flex) {
+  .ribbon-nav-scroll {
+    display: block !important;
+    white-space: nowrap;
+    overflow-x: auto;
+  }
+
+  .ribbon-nav-tab {
+    display: inline-block !important;
+    vertical-align: bottom;
+    margin-right: 2px;
+  }
+}
+
+/* Layout fallback for legacy browsers without CSS Grid */
+@supports not (display: grid) {
+  .grid {
+    display: block;
+  }
+
+  .grid > * {
+    margin-bottom: 1rem;
+  }
+}
+
+/* Aspect-ratio fallback for Safari < 15, Chrome < 88, Firefox < 89 */
+@supports not (aspect-ratio: 16 / 9) {
+  .aspect-\[16\/9\] {
+    min-height: 200px;
+    height: 220px;
+  }
+
+  .aspect-\[16\/10\] {
+    min-height: 200px;
+    height: 230px;
+  }
+
+  .aspect-\[4\/4\] {
+    min-height: 260px;
+    height: 280px;
+  }
+}
+
+/* Backdrop-filter vendor prefix & solid contrast fallback for older Firefox / Android WebView */
+.slptsu-glass-btn {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.slptsu-glass-pill {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .slptsu-glass-btn {
+    background-color: rgba(26, 5, 8, 0.72) !important;
+  }
+
+  .slptsu-glass-pill {
+    background-color: rgba(0, 0, 0, 0.8) !important;
+  }
+}
+
+/* Respect user motion preferences across all browsers */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

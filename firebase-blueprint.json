@@ -1,0 +1,330 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Central identity and role profile indexed by Firebase UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 140 },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "ADMIN", "WELFARE_OFFICER", "EDITOR", "VIEWER", "MEMBER"] },
+        "title": { "type": "string", "maxLength": 140 },
+        "active": { "type": "boolean" },
+        "preferredLanguage": { "type": "string", "enum": ["si", "ta", "en"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "active"]
+    },
+    "MemberProfile": {
+      "title": "MemberProfile",
+      "description": "Private SLPTSU member profile linked 1:1 to Firebase UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "membershipId": { "type": "string", "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "fullName": { "type": "string", "maxLength": 160 },
+        "nameWithInitials": { "type": "string", "maxLength": 80 },
+        "nicNumber": { "type": "string", "maxLength": 20 },
+        "employeeNumber": { "type": "string", "maxLength": 40 },
+        "designation": { "type": "string", "maxLength": 100 },
+        "serviceGrade": { "type": "string", "maxLength": 100 },
+        "workplace": { "type": "string", "maxLength": 160 },
+        "district": { "type": "string", "maxLength": 60 },
+        "dateOfBirth": { "type": "string", "maxLength": 20 },
+        "dateOfAppointment": { "type": "string", "maxLength": 20 },
+        "dateOfJoiningUnion": { "type": "string", "maxLength": 20 },
+        "telephone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "residentialAddress": { "type": "string", "maxLength": 260 },
+        "membershipStatus": { "type": "string", "enum": ["Active", "Pending", "Suspended", "Retired"] },
+        "portalAccountEnabled": { "type": "boolean" },
+        "employmentChangeRequest": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "membershipId", "fullName", "nameWithInitials", "designation", "serviceGrade", "workplace", "district", "membershipStatus", "portalAccountEnabled"]
+    },
+    "MembershipApplication": {
+      "title": "MembershipApplication",
+      "description": "Submitted union membership application awaiting central administration review.",
+      "type": "object",
+      "properties": {
+        "referenceNo": { "type": "string", "maxLength": 40 },
+        "fullName": { "type": "string", "maxLength": 160 },
+        "nameWithInitials": { "type": "string", "maxLength": 80 },
+        "designation": { "type": "string", "maxLength": 100 },
+        "serviceGrade": { "type": "string", "maxLength": 100 },
+        "workplace": { "type": "string", "maxLength": 160 },
+        "district": { "type": "string", "maxLength": 60 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "telephone": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected"] },
+        "assignedMembershipId": { "type": "string", "maxLength": 40 },
+        "rejectionReason": { "type": "string", "maxLength": 400 },
+        "reviewedBy": { "type": "string", "maxLength": 140 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceNo", "fullName", "designation", "serviceGrade", "workplace", "district", "status"]
+    },
+    "MembershipIndex": {
+      "title": "MembershipIndex",
+      "description": "Server-only mapping from normalized membership number to Firebase UID (never client readable).",
+      "type": "object",
+      "properties": {
+        "normalizedMembershipId": { "type": "string", "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["normalizedMembershipId", "uid", "active"]
+    },
+    "NewsArticle": {
+      "title": "NewsArticle",
+      "description": "Multilingual union news article (Sinhala, Tamil, English) with translation review and approval tracking.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 220 },
+        "titleSi": { "type": "string", "maxLength": 220 },
+        "titleTa": { "type": "string", "maxLength": 220 },
+        "category": { "type": "string", "maxLength": 80 },
+        "date": { "type": "string", "maxLength": 30 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "excerpt": { "type": "string", "maxLength": 600 },
+        "excerptSi": { "type": "string", "maxLength": 600 },
+        "excerptTa": { "type": "string", "maxLength": 600 },
+        "content": { "type": "string", "maxLength": 10000 },
+        "contentSi": { "type": "string", "maxLength": 10000 },
+        "contentTa": { "type": "string", "maxLength": 10000 },
+        "status": { "type": "string", "enum": ["published", "draft", "scheduled"] },
+        "scheduledFor": { "type": "string", "maxLength": 30 },
+        "sourceLanguage": { "type": "string", "enum": ["si", "ta", "en"] },
+        "translationStatus": { "type": "string", "enum": ["Pending", "Machine Translated", "Reviewed", "Approved"] },
+        "machineTranslatedLangs": { "type": "array", "description": "Language codes initially generated via backend translation API" },
+        "translationReviewedBy": { "type": "string", "maxLength": 140 },
+        "translationApprovedBy": { "type": "string", "maxLength": 140 },
+        "translationUpdatedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "date", "excerpt", "content", "status"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Multilingual official announcement, general notice, or administrative message with translation approval workflow.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 220 },
+        "titleSi": { "type": "string", "maxLength": 220 },
+        "titleTa": { "type": "string", "maxLength": 220 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "descriptionSi": { "type": "string", "maxLength": 3000 },
+        "descriptionTa": { "type": "string", "maxLength": 3000 },
+        "noticeType": { "type": "string", "enum": ["Official Announcement", "General Notice", "Administrative Message"] },
+        "audience": { "type": "string", "enum": ["public", "members"] },
+        "publishDate": { "type": "string", "maxLength": 30 },
+        "expiryDate": { "type": "string", "maxLength": 30 },
+        "priority": { "type": "string", "enum": ["Urgent", "High", "Normal"] },
+        "published": { "type": "boolean" },
+        "attachmentName": { "type": "string", "maxLength": 200 },
+        "attachmentUrl": { "type": "string", "maxLength": 600 },
+        "sourceLanguage": { "type": "string", "enum": ["si", "ta", "en"] },
+        "translationStatus": { "type": "string", "enum": ["Pending", "Machine Translated", "Reviewed", "Approved"] },
+        "machineTranslatedLangs": { "type": "array", "description": "Language codes initially generated via backend translation API" },
+        "translationReviewedBy": { "type": "string", "maxLength": 140 },
+        "translationApprovedBy": { "type": "string", "maxLength": 140 },
+        "translationUpdatedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "publishDate", "expiryDate", "priority", "published"]
+    },
+    "UnionEvent": {
+      "title": "UnionEvent",
+      "description": "Multilingual union meeting, training programme, workshop, election, or welfare event with translation workflow.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 220 },
+        "titleSi": { "type": "string", "maxLength": 220 },
+        "titleTa": { "type": "string", "maxLength": 220 },
+        "eventType": { "type": "string", "maxLength": 80 },
+        "date": { "type": "string", "maxLength": 30 },
+        "venue": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "descriptionSi": { "type": "string", "maxLength": 3000 },
+        "descriptionTa": { "type": "string", "maxLength": 3000 },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "published": { "type": "boolean" },
+        "sourceLanguage": { "type": "string", "enum": ["si", "ta", "en"] },
+        "translationStatus": { "type": "string", "enum": ["Pending", "Machine Translated", "Reviewed", "Approved"] },
+        "machineTranslatedLangs": { "type": "array", "description": "Language codes initially generated via backend translation API" },
+        "translationReviewedBy": { "type": "string", "maxLength": 140 },
+        "translationApprovedBy": { "type": "string", "maxLength": 140 },
+        "translationUpdatedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "eventType", "date", "venue", "description", "published"]
+    },
+    "UnionDocument": {
+      "title": "UnionDocument",
+      "description": "Official union publication, circular, constitution, or training PDF metadata.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 220 },
+        "titleSi": { "type": "string", "maxLength": 220 },
+        "category": { "type": "string", "maxLength": 100 },
+        "date": { "type": "string", "maxLength": 30 },
+        "fileFormat": { "type": "string", "maxLength": 40 },
+        "fileSize": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "storageUrl": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "date", "fileFormat", "description"]
+    },
+    "WelfareApplication": {
+      "title": "WelfareApplication",
+      "description": "Member welfare or financial assistance request linked to memberUid.",
+      "type": "object",
+      "properties": {
+        "referenceNumber": { "type": "string", "maxLength": 40 },
+        "memberUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "membershipId": { "type": "string", "maxLength": 40 },
+        "memberName": { "type": "string", "maxLength": 160 },
+        "workplace": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 160 },
+        "amountStated": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 3000 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "contactEmail": { "type": "string", "format": "email", "maxLength": 160 },
+        "supportingDocName": { "type": "string", "maxLength": 200 },
+        "supportingDocPath": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Submitted", "Under Review", "Approved", "Rejected", "Completed"] },
+        "adminNotes": { "type": "string", "maxLength": 2000 },
+        "reviewedBy": { "type": "string", "maxLength": 140 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceNumber", "memberUid", "membershipId", "memberName", "category", "amountStated", "description", "status"]
+    },
+    "FinancialAssistanceRule": {
+      "title": "FinancialAssistanceRule",
+      "description": "Official financial assistance benefit schedule managed by central administration.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "maxLength": 160 },
+        "amount": { "type": "string", "maxLength": 80 },
+        "fundSource": { "type": "string", "maxLength": 80 },
+        "ruleSummary": { "type": "string", "maxLength": 1000 },
+        "active": { "type": "boolean" }
+      },
+      "required": ["category", "amount", "fundSource", "ruleSummary", "active"]
+    },
+    "MemberNotification": {
+      "title": "MemberNotification",
+      "description": "Targeted member notification document.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "message": { "type": "string", "maxLength": 1000 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "title", "message", "read"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative security audit log.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "maxLength": 140 },
+        "actorRole": { "type": "string", "maxLength": 40 },
+        "action": { "type": "string", "maxLength": 80 },
+        "target": { "type": "string", "maxLength": 160 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorName", "actorRole", "action", "target", "details"]
+    },
+    "SystemSettings": {
+      "title": "SystemSettings",
+      "description": "Central administration settings for SLPTSU organization, contacts, categories, and languages.",
+      "type": "object",
+      "properties": {
+        "organizationNameEn": { "type": "string", "maxLength": 180 },
+        "organizationNameSi": { "type": "string", "maxLength": 180 },
+        "officeAddress": { "type": "string", "maxLength": 240 },
+        "telephone": { "type": "string", "maxLength": 60 },
+        "email": { "type": "string", "maxLength": 160 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "whatsappContact": { "type": "string", "maxLength": 80 },
+        "defaultLanguage": { "type": "string", "enum": ["si", "ta", "en"] },
+        "membershipIdPrefix": { "type": "string", "maxLength": 20 },
+        "requireCentralApproval": { "type": "boolean" },
+        "allowPublicApplications": { "type": "boolean" },
+        "autoTranslationApproved": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organizationNameEn", "organizationNameSi", "officeAddress", "defaultLanguage", "requireCentralApproval"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Central user & role registry keyed by Firebase UID."
+    },
+    "/members/{memberId}": {
+      "schema": { "$ref": "#/entities/MemberProfile" },
+      "description": "Private member profile documents keyed by Firebase UID."
+    },
+    "/membershipApplications/{applicationId}": {
+      "schema": { "$ref": "#/entities/MembershipApplication" },
+      "description": "Membership applications reviewed exclusively by central administration."
+    },
+    "/membershipIndex/{normalizedMembershipId}": {
+      "schema": { "$ref": "#/entities/MembershipIndex" },
+      "description": "Server-only lookup table mapping normalized membership number to Firebase UID. Client access strictly denied."
+    },
+    "/news/{newsId}": {
+      "schema": { "$ref": "#/entities/NewsArticle" },
+      "description": "Trilingual union news articles."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Trilingual official union announcements."
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/UnionEvent" },
+      "description": "Trilingual union events and training programmes."
+    },
+    "/documents/{documentId}": {
+      "schema": { "$ref": "#/entities/UnionDocument" },
+      "description": "Official union downloadable document registry."
+    },
+    "/welfareApplications/{requestId}": {
+      "schema": { "$ref": "#/entities/WelfareApplication" },
+      "description": "Member welfare and financial assistance requests."
+    },
+    "/financialAssistance/{ruleId}": {
+      "schema": { "$ref": "#/entities/FinancialAssistanceRule" },
+      "description": "Official financial assistance benefit schedule."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/MemberNotification" },
+      "description": "Private member notifications."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable central administrative audit logs."
+    },
+    "/systemSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SystemSettings" },
+      "description": "Central SLPTSU organization, contact, language, and workflow settings."
+    }
+  }
+}

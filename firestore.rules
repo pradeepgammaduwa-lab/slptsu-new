@@ -1,0 +1,513 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------- GLOBAL HARDENED PRIMITIVES ----------------
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedSuperAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'pradeepgammaduwa@gmail.com';
+    }
+
+    function hasUserRoleDoc() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isActiveUserDoc() {
+      return hasUserRoleDoc() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.active == true;
+    }
+
+    function isSuperAdmin() {
+      return isBootstrappedSuperAdmin() || (isVerifiedUser() && isActiveUserDoc() && getUserRole() == 'SUPER_ADMIN');
+    }
+
+    function isCentralAdmin() {
+      return isSuperAdmin() || (isVerifiedUser() && isActiveUserDoc() && getUserRole() == 'ADMIN');
+    }
+
+    function isWelfareOfficer() {
+      return isCentralAdmin() || (isVerifiedUser() && isActiveUserDoc() && getUserRole() == 'WELFARE_OFFICER');
+    }
+
+    function isContentEditor() {
+      return isCentralAdmin() || (isVerifiedUser() && isActiveUserDoc() && getUserRole() == 'EDITOR');
+    }
+
+    function isCentralStaffReader() {
+      return isCentralAdmin() || isWelfareOfficer() || isContentEditor() || (
+        isVerifiedUser() && isActiveUserDoc() && getUserRole() == 'VIEWER'
+      );
+    }
+
+    function validOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function validOptionalBool(data, field) {
+      return !(field in data) || (data[field] is bool);
+    }
+
+    function isValidTranslationMeta(data) {
+      return (!('sourceLanguage' in data) || data.sourceLanguage in ['si', 'ta', 'en'])
+        && (!('translationStatus' in data) || data.translationStatus in ['Pending', 'Machine Translated', 'Reviewed', 'Approved'])
+        && (!('machineTranslatedLangs' in data) || (
+          data.machineTranslatedLangs is list
+          && data.machineTranslatedLangs.size() <= 3
+          && data.machineTranslatedLangs.hasOnly(['si', 'ta', 'en'])
+        ))
+        && validOptionalString(data, 'translationReviewedBy', 140)
+        && validOptionalString(data, 'translationApprovedBy', 140)
+        && validOptionalString(data, 'translationUpdatedAt', 40);
+    }
+
+    function isApprovedForPublic(data) {
+      return !('translationStatus' in data) || data.translationStatus == 'Approved';
+    }
+
+    // ---------------- VALIDATION BLUEPRINTS ----------------
+    function isValidUserAccount(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'active'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'title', 'active', 'preferredLanguage', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 140
+        && data.role in ['SUPER_ADMIN', 'ADMIN', 'WELFARE_OFFICER', 'EDITOR', 'VIEWER', 'MEMBER']
+        && data.active is bool
+        && validOptionalString(data, 'title', 140)
+        && (!('preferredLanguage' in data) || data.preferredLanguage in ['si', 'ta', 'en']);
+    }
+
+    function isValidMemberProfile(data) {
+      return data.keys().hasAll(['uid', 'membershipId', 'fullName', 'nameWithInitials', 'designation', 'serviceGrade', 'workplace', 'district', 'membershipStatus', 'portalAccountEnabled'])
+        && data.keys().hasOnly([
+          'uid', 'membershipId', 'fullName', 'nameWithInitials', 'nicNumber', 'employeeNumber',
+          'designation', 'serviceGrade', 'workplace', 'district', 'dateOfBirth', 'dateOfAppointment',
+          'dateOfJoiningUnion', 'telephone', 'email', 'residentialAddress', 'membershipStatus',
+          'portalAccountEnabled', 'employmentChangeRequest', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.uid)
+        && data.membershipId is string && data.membershipId.size() >= 3 && data.membershipId.size() <= 40 && data.membershipId.matches('^[A-Z0-9\\-]+$')
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 160
+        && data.nameWithInitials is string && data.nameWithInitials.size() >= 1 && data.nameWithInitials.size() <= 80
+        && data.designation is string && data.designation.size() <= 100
+        && data.serviceGrade is string && data.serviceGrade.size() <= 100
+        && data.workplace is string && data.workplace.size() <= 160
+        && data.district is string && data.district.size() <= 60
+        && data.membershipStatus in ['Active', 'Pending', 'Suspended', 'Retired']
+        && data.portalAccountEnabled is bool
+        && validOptionalString(data, 'nicNumber', 20)
+        && validOptionalString(data, 'employeeNumber', 40)
+        && validOptionalString(data, 'dateOfBirth', 20)
+        && validOptionalString(data, 'dateOfAppointment', 20)
+        && validOptionalString(data, 'dateOfJoiningUnion', 20)
+        && validOptionalString(data, 'telephone', 40)
+        && validOptionalString(data, 'email', 160)
+        && validOptionalString(data, 'residentialAddress', 260)
+        && validOptionalString(data, 'employmentChangeRequest', 500);
+    }
+
+    function isValidMembershipApplication(data) {
+      return data.keys().hasAll(['referenceNo', 'fullName', 'designation', 'serviceGrade', 'workplace', 'district', 'status'])
+        && data.keys().hasOnly([
+          'referenceNo', 'fullName', 'nameWithInitials', 'nicNumber', 'employeeNumber',
+          'seniorityNumber', 'designation', 'serviceGrade', 'dateOfAppointment', 'dateOfBirth',
+          'workplace', 'district', 'email', 'telephone', 'submittedAt', 'status',
+          'assignedMembershipId', 'rejectionReason', 'reviewedBy', 'reviewedAt', 'createdAt', 'updatedAt'
+        ])
+        && data.referenceNo is string && data.referenceNo.size() >= 3 && data.referenceNo.size() <= 40
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 160
+        && data.designation is string && data.designation.size() <= 100
+        && data.serviceGrade is string && data.serviceGrade.size() <= 100
+        && data.workplace is string && data.workplace.size() <= 160
+        && data.district is string && data.district.size() <= 60
+        && data.status in ['Pending', 'Approved', 'Rejected']
+        && validOptionalString(data, 'nameWithInitials', 80)
+        && validOptionalString(data, 'nicNumber', 20)
+        && validOptionalString(data, 'employeeNumber', 40)
+        && validOptionalString(data, 'seniorityNumber', 40)
+        && validOptionalString(data, 'dateOfAppointment', 20)
+        && validOptionalString(data, 'dateOfBirth', 20)
+        && validOptionalString(data, 'email', 160)
+        && validOptionalString(data, 'telephone', 40)
+        && validOptionalString(data, 'submittedAt', 30)
+        && validOptionalString(data, 'assignedMembershipId', 40)
+        && validOptionalString(data, 'rejectionReason', 400)
+        && validOptionalString(data, 'reviewedBy', 140)
+        && validOptionalString(data, 'reviewedAt', 30);
+    }
+
+    function isValidNewsArticle(data) {
+      return data.keys().hasAll(['title', 'category', 'date', 'excerpt', 'content', 'status'])
+        && data.keys().hasOnly([
+          'title', 'titleSi', 'titleTa', 'category', 'date', 'imageUrl',
+          'excerpt', 'excerptSi', 'excerptTa',
+          'content', 'contentSi', 'contentTa', 'status', 'scheduledFor', 'isDemo',
+          'sourceLanguage', 'translationStatus', 'machineTranslatedLangs',
+          'translationReviewedBy', 'translationApprovedBy', 'translationUpdatedAt',
+          'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 220
+        && data.category is string && data.category.size() <= 80
+        && data.date is string && data.date.size() <= 30
+        && data.excerpt is string && data.excerpt.size() <= 600
+        && data.content is string && data.content.size() <= 10000
+        && data.status in ['published', 'draft', 'scheduled']
+        && validOptionalString(data, 'titleSi', 220)
+        && validOptionalString(data, 'titleTa', 220)
+        && validOptionalString(data, 'imageUrl', 600)
+        && validOptionalString(data, 'excerptSi', 600)
+        && validOptionalString(data, 'excerptTa', 600)
+        && validOptionalString(data, 'contentSi', 10000)
+        && validOptionalString(data, 'contentTa', 10000)
+        && validOptionalString(data, 'scheduledFor', 30)
+        && validOptionalBool(data, 'isDemo')
+        && isValidTranslationMeta(data)
+        && (data.status != 'published' || isApprovedForPublic(data));
+    }
+
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll(['title', 'description', 'publishDate', 'expiryDate', 'priority', 'published'])
+        && data.keys().hasOnly([
+          'title', 'titleSi', 'titleTa', 'description', 'descriptionSi', 'descriptionTa',
+          'noticeType', 'audience',
+          'publishDate', 'expiryDate', 'priority', 'published', 'attachmentName', 'attachmentUrl',
+          'sourceLanguage', 'translationStatus', 'machineTranslatedLangs',
+          'translationReviewedBy', 'translationApprovedBy', 'translationUpdatedAt',
+          'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 220
+        && data.description is string && data.description.size() <= 3000
+        && data.publishDate is string && data.publishDate.size() <= 30
+        && data.expiryDate is string && data.expiryDate.size() <= 30
+        && data.priority in ['Urgent', 'High', 'Normal']
+        && data.published is bool
+        && (!('noticeType' in data) || data.noticeType in ['Official Announcement', 'General Notice', 'Administrative Message'])
+        && (!('audience' in data) || data.audience in ['public', 'members'])
+        && validOptionalString(data, 'titleSi', 220)
+        && validOptionalString(data, 'titleTa', 220)
+        && validOptionalString(data, 'descriptionSi', 3000)
+        && validOptionalString(data, 'descriptionTa', 3000)
+        && validOptionalString(data, 'attachmentName', 200)
+        && validOptionalString(data, 'attachmentUrl', 600)
+        && validOptionalBool(data, 'isDemo')
+        && isValidTranslationMeta(data)
+        && (!data.published || isApprovedForPublic(data));
+    }
+
+    function isValidEvent(data) {
+      return data.keys().hasAll(['title', 'eventType', 'date', 'venue', 'description', 'published'])
+        && data.keys().hasOnly([
+          'title', 'titleSi', 'titleTa', 'eventType', 'date', 'venue', 'description',
+          'descriptionSi', 'descriptionTa', 'imageUrl', 'published',
+          'sourceLanguage', 'translationStatus', 'machineTranslatedLangs',
+          'translationReviewedBy', 'translationApprovedBy', 'translationUpdatedAt',
+          'isDemo', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 220
+        && data.eventType is string && data.eventType.size() <= 80
+        && data.date is string && data.date.size() <= 30
+        && data.venue is string && data.venue.size() <= 200
+        && data.description is string && data.description.size() <= 3000
+        && data.published is bool
+        && validOptionalString(data, 'titleSi', 220)
+        && validOptionalString(data, 'titleTa', 220)
+        && validOptionalString(data, 'descriptionSi', 3000)
+        && validOptionalString(data, 'descriptionTa', 3000)
+        && validOptionalString(data, 'imageUrl', 600)
+        && validOptionalBool(data, 'isDemo')
+        && isValidTranslationMeta(data)
+        && (!data.published || isApprovedForPublic(data));
+    }
+
+    function isValidDocument(data) {
+      return data.keys().hasAll(['title', 'category', 'date', 'fileFormat', 'description'])
+        && data.keys().hasOnly([
+          'title', 'titleSi', 'titleTa', 'category', 'date', 'fileFormat', 'fileSize',
+          'description', 'storageUrl', 'isDemo', 'createdAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 220
+        && data.category is string && data.category.size() <= 100
+        && data.date is string && data.date.size() <= 30
+        && data.fileFormat is string && data.fileFormat.size() <= 40
+        && data.description is string && data.description.size() <= 1000
+        && validOptionalString(data, 'titleSi', 220)
+        && validOptionalString(data, 'titleTa', 220)
+        && validOptionalString(data, 'fileSize', 40)
+        && validOptionalString(data, 'storageUrl', 600)
+        && validOptionalBool(data, 'isDemo');
+    }
+
+    function isValidWelfareApplication(data) {
+      return data.keys().hasAll(['referenceNumber', 'memberUid', 'membershipId', 'memberName', 'category', 'amountStated', 'description', 'status'])
+        && data.keys().hasOnly([
+          'referenceNumber', 'memberUid', 'membershipId', 'memberName', 'workplace',
+          'category', 'amountStated', 'description', 'contactPhone', 'contactEmail',
+          'supportingDocName', 'supportingDocPath', 'submittedAt', 'status', 'adminNotes', 'reviewedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && data.referenceNumber is string && data.referenceNumber.size() >= 3 && data.referenceNumber.size() <= 40
+        && isValidId(data.memberUid)
+        && data.membershipId is string && data.membershipId.size() <= 40
+        && data.memberName is string && data.memberName.size() <= 160
+        && data.category is string && data.category.size() <= 160
+        && data.amountStated is string && data.amountStated.size() <= 80
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 3000
+        && data.status in ['Submitted', 'Under Review', 'Approved', 'Rejected', 'Completed']
+        && validOptionalString(data, 'workplace', 160)
+        && validOptionalString(data, 'contactPhone', 40)
+        && validOptionalString(data, 'contactEmail', 160)
+        && validOptionalString(data, 'supportingDocName', 200)
+        && validOptionalString(data, 'supportingDocPath', 400)
+        && validOptionalString(data, 'submittedAt', 30)
+        && validOptionalString(data, 'adminNotes', 2000)
+        && validOptionalString(data, 'reviewedBy', 140);
+    }
+
+    function isValidFinancialRule(data) {
+      return data.keys().hasAll(['category', 'amount', 'fundSource', 'ruleSummary', 'active'])
+        && data.keys().hasOnly(['category', 'amount', 'fundSource', 'ruleSummary', 'active'])
+        && data.category is string && data.category.size() <= 160
+        && data.amount is string && data.amount.size() <= 80
+        && data.fundSource is string && data.fundSource.size() <= 80
+        && data.ruleSummary is string && data.ruleSummary.size() <= 1000
+        && data.active is bool;
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['recipientUid', 'title', 'message', 'read'])
+        && data.keys().hasOnly(['recipientUid', 'title', 'message', 'read', 'createdAt'])
+        && isValidId(data.recipientUid)
+        && data.title is string && data.title.size() <= 200
+        && data.message is string && data.message.size() <= 1000
+        && data.read is bool;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actorUid', 'actorName', 'actorRole', 'action', 'target', 'details'])
+        && data.keys().hasOnly(['actorUid', 'actorName', 'actorRole', 'action', 'target', 'details', 'timestamp', 'createdAt'])
+        && isValidId(data.actorUid)
+        && data.actorName is string && data.actorName.size() <= 140
+        && data.actorRole is string && data.actorRole.size() <= 40
+        && data.action is string && data.action.size() <= 80
+        && data.target is string && data.target.size() <= 160
+        && data.details is string && data.details.size() <= 1000
+        && validOptionalString(data, 'timestamp', 40);
+    }
+
+    function isValidSystemSettings(data) {
+      return data.keys().hasAll(['organizationNameEn', 'organizationNameSi', 'officeAddress', 'defaultLanguage', 'requireCentralApproval'])
+        && data.keys().hasOnly([
+          'organizationNameEn', 'organizationNameSi', 'organizationNameTa', 'officeAddress',
+          'telephone', 'email', 'facebookUrl', 'whatsappContact', 'defaultLanguage',
+          'membershipIdPrefix', 'requireCentralApproval', 'allowPublicApplications',
+          'autoTranslationApproved', 'newsCategories', 'documentCategories', 'updatedAt'
+        ])
+        && data.organizationNameEn is string && data.organizationNameEn.size() <= 180
+        && data.organizationNameSi is string && data.organizationNameSi.size() <= 180
+        && data.officeAddress is string && data.officeAddress.size() <= 240
+        && data.defaultLanguage in ['si', 'ta', 'en']
+        && data.requireCentralApproval is bool
+        && validOptionalString(data, 'organizationNameTa', 180)
+        && validOptionalString(data, 'telephone', 60)
+        && validOptionalString(data, 'email', 160)
+        && validOptionalString(data, 'facebookUrl', 300)
+        && validOptionalString(data, 'whatsappContact', 80)
+        && validOptionalString(data, 'membershipIdPrefix', 20)
+        && validOptionalBool(data, 'allowPublicApplications')
+        && validOptionalBool(data, 'autoTranslationApproved')
+        && (!('newsCategories' in data) || (data.newsCategories is list && data.newsCategories.size() <= 20))
+        && (!('documentCategories' in data) || (data.documentCategories is list && data.documentCategories.size() <= 20));
+    }
+
+    // ---------------- COLLECTION RULES (ALL 13 COLLECTIONS) ----------------
+
+    // 1. users: Central identity & RBAC registry (only SUPER_ADMIN creates/changes roles)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && (request.auth.uid == userId || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create: if isValidId(userId) && isSuperAdmin() && isValidUserAccount(incoming()) && incoming().uid == userId;
+      allow update: if isValidId(userId) && isValidUserAccount(incoming()) && incoming().uid == existing().uid && (
+        isSuperAdmin() ||
+        (
+          isVerifiedUser() && request.auth.uid == userId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['preferredLanguage', 'updatedAt'])
+        )
+      );
+      allow delete: if isValidId(userId) && isSuperAdmin();
+    }
+
+    // 2. members: Private member PII (strictly owner-read or central admin/welfare/viewer; member edits contact only)
+    match /members/{memberId} {
+      allow get: if isValidId(memberId) && isSignedIn() && (
+        request.auth.uid == memberId || isCentralAdmin() || isWelfareOfficer() || isCentralStaffReader()
+      );
+      allow list: if isCentralAdmin() || isWelfareOfficer() || isCentralStaffReader();
+      allow create: if isValidId(memberId) && isCentralAdmin() && isValidMemberProfile(incoming()) && incoming().uid == memberId;
+      allow update: if isValidId(memberId) && isValidMemberProfile(incoming()) && incoming().uid == existing().uid && (
+        isCentralAdmin() ||
+        (
+          isSignedIn() && request.auth.uid == memberId &&
+          incoming().membershipId == existing().membershipId &&
+          incoming().membershipStatus == existing().membershipStatus &&
+          incoming().portalAccountEnabled == existing().portalAccountEnabled &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'telephone', 'email', 'residentialAddress', 'employmentChangeRequest', 'updatedAt'
+          ])
+        )
+      );
+      allow delete: if isValidId(memberId) && isSuperAdmin();
+    }
+
+    // 3. membershipApplications: Central admin review only; never auto-approved on submission
+    match /membershipApplications/{applicationId} {
+      allow get: if isValidId(applicationId) && (isCentralAdmin() || isCentralStaffReader());
+      allow list: if isCentralAdmin() || isCentralStaffReader();
+      allow create: if isValidId(applicationId)
+        && isValidMembershipApplication(incoming())
+        && incoming().status == 'Pending'
+        && !('assignedMembershipId' in incoming())
+        && !('rejectionReason' in incoming())
+        && !('reviewedBy' in incoming());
+      allow update: if isValidId(applicationId) && isCentralAdmin() && isValidMembershipApplication(incoming());
+      allow delete: if isValidId(applicationId) && isSuperAdmin();
+    }
+
+    // 4. membershipIndex: Strictly server-only (Cloud Functions Admin SDK) to protect private emails
+    match /membershipIndex/{normalizedMembershipId} {
+      allow read, write: if false;
+    }
+
+    // 5. news: Public reads approved & published only; central editors/admins manage all
+    match /news/{newsId} {
+      allow get: if isValidId(newsId) && ((existing().status == 'published' && isApprovedForPublic(existing())) || isContentEditor() || isCentralStaffReader());
+      allow list: if resource.data.status == 'published' || isContentEditor() || isCentralStaffReader();
+      allow create: if isValidId(newsId) && isContentEditor() && isValidNewsArticle(incoming());
+      allow update: if isValidId(newsId) && isContentEditor() && isValidNewsArticle(incoming());
+      allow delete: if isValidId(newsId) && isContentEditor();
+    }
+
+    // 6. announcements: Public reads approved & published only; central editors/admins manage all
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId) && ((existing().published == true && isApprovedForPublic(existing())) || isContentEditor() || isCentralStaffReader());
+      allow list: if resource.data.published == true || isContentEditor() || isCentralStaffReader();
+      allow create: if isValidId(announcementId) && isContentEditor() && isValidAnnouncement(incoming());
+      allow update: if isValidId(announcementId) && isContentEditor() && isValidAnnouncement(incoming());
+      allow delete: if isValidId(announcementId) && isContentEditor();
+    }
+
+    // 7. events: Public reads approved & published only; central editors/admins manage all
+    match /events/{eventId} {
+      allow get: if isValidId(eventId) && ((existing().published == true && isApprovedForPublic(existing())) || isContentEditor() || isCentralStaffReader());
+      allow list: if resource.data.published == true || isContentEditor() || isCentralStaffReader();
+      allow create: if isValidId(eventId) && isContentEditor() && isValidEvent(incoming());
+      allow update: if isValidId(eventId) && isContentEditor() && isValidEvent(incoming());
+      allow delete: if isValidId(eventId) && isContentEditor();
+    }
+
+    // 8. documents: Public readable official documents; central editors/admins upload
+    match /documents/{documentId} {
+      allow get: if isValidId(documentId);
+      allow list: if true;
+      allow create: if isValidId(documentId) && isContentEditor() && isValidDocument(incoming());
+      allow update: if isValidId(documentId) && isContentEditor() && isValidDocument(incoming());
+      allow delete: if isValidId(documentId) && isContentEditor();
+    }
+
+    // 9. welfareApplications: Members create own with status=='Submitted' only; never self-approve
+    match /welfareApplications/{requestId} {
+      allow get: if isValidId(requestId) && isSignedIn() && (
+        existing().memberUid == request.auth.uid || isWelfareOfficer() || isCentralStaffReader()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.memberUid == request.auth.uid || isWelfareOfficer() || isCentralStaffReader()
+      );
+      allow create: if isValidId(requestId)
+        && isSignedIn()
+        && isValidWelfareApplication(incoming())
+        && incoming().memberUid == request.auth.uid
+        && incoming().status == 'Submitted'
+        && !('adminNotes' in incoming())
+        && !('reviewedBy' in incoming());
+      allow update: if isValidId(requestId)
+        && isWelfareOfficer()
+        && isValidWelfareApplication(incoming())
+        && incoming().memberUid == existing().memberUid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'reviewedBy', 'updatedAt']);
+      allow delete: if isValidId(requestId) && isSuperAdmin();
+    }
+
+    // 10. financialAssistance: Public/member readable schedule; only SUPER_ADMIN updates rules
+    match /financialAssistance/{ruleId} {
+      allow get: if isValidId(ruleId);
+      allow list: if true;
+      allow create: if isValidId(ruleId) && isSuperAdmin() && isValidFinancialRule(incoming());
+      allow update: if isValidId(ruleId) && isSuperAdmin() && isValidFinancialRule(incoming());
+      allow delete: if isValidId(ruleId) && isSuperAdmin();
+    }
+
+    // 11. notifications: Strict per-recipient read & mark-read only
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && isSignedIn() && (
+        existing().recipientUid == request.auth.uid || isCentralAdmin()
+      );
+      allow list: if isSignedIn() && (
+        resource.data.recipientUid == request.auth.uid || isCentralAdmin()
+      );
+      allow create: if isValidId(notificationId) && (isCentralAdmin() || isWelfareOfficer()) && isValidNotification(incoming());
+      allow update: if isValidId(notificationId)
+        && isValidNotification(incoming())
+        && incoming().recipientUid == existing().recipientUid
+        && isSignedIn()
+        && request.auth.uid == existing().recipientUid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+      allow delete: if isValidId(notificationId) && isSuperAdmin();
+    }
+
+    // 12. auditLogs: Append-only immutable administrative audit trail
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isCentralStaffReader();
+      allow list: if isCentralStaffReader();
+      allow create: if isValidId(logId)
+        && isSignedIn()
+        && isValidAuditLog(incoming())
+        && incoming().actorUid == request.auth.uid
+        && (isCentralStaffReader() || incoming().actorRole == 'MEMBER');
+      allow update, delete: if false;
+    }
+
+    // 13. systemSettings: Public read for organization/contact/language settings; SUPER_ADMIN write only
+    match /systemSettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if false;
+      allow create: if isValidId(settingId) && isSuperAdmin() && isValidSystemSettings(incoming());
+      allow update: if isValidId(settingId) && isSuperAdmin() && isValidSystemSettings(incoming());
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,67 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isCentralSuperAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'pradeepgammaduwa@gmail.com' ||
+        request.auth.token.role == 'SUPER_ADMIN'
+      );
+    }
+
+    function isContentManager() {
+      return isCentralSuperAdmin() || (
+        isSignedIn() && request.auth.token.role in ['ADMIN', 'EDITOR']
+      );
+    }
+
+    function isWelfareReviewer() {
+      return isCentralSuperAdmin() || (
+        isSignedIn() && request.auth.token.role == 'WELFARE_OFFICER'
+      );
+    }
+
+    function isValidPdf() {
+      return request.resource != null
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+    }
+
+    function isValidImage() {
+      return request.resource != null
+        && request.resource.size <= 2 * 1024 * 1024
+        && request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp'];
+    }
+
+    function isValidSupportingDoc() {
+      return isValidPdf() || isValidImage();
+    }
+
+    // Default deny all storage paths
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Public union documents & circulars
+    match /public/documents/{docId}/{fileName} {
+      allow read: if true;
+      allow write: if isContentManager() && isValidPdf();
+    }
+
+    // Public news, event & leadership imagery
+    match /public/media/{folder}/{itemId}/{fileName} {
+      allow read: if true;
+      allow write: if isContentManager() && isValidImage();
+    }
+
+    // Private member welfare supporting attachments — strictly isolated per Firebase UID
+    match /private/welfare/{memberUid}/{requestId}/{fileName} {
+      allow read: if isSignedIn() && (request.auth.uid == memberUid || isWelfareReviewer());
+      allow write: if isSignedIn() && request.auth.uid == memberUid && isValidSupportingDoc();
+      allow delete: if isCentralSuperAdmin();
+    }
+  }
+}

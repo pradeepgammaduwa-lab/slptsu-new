@@ -1,0 +1,6 @@
+{
+  "name": "SLPTSU — Sri Lanka Postal and Telecommunication Service Union",
+  "description": "Official institutional website of the Sri Lanka Postal and Telecommunication Service Union (ශ්‍රී ලංකා තැපැල් හා විදුලි සංදේශ සේවා සංගමය) representing Sri Lanka Postal Department officers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
