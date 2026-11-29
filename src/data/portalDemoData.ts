@@ -329,67 +329,24 @@ export const INITIAL_ANNOUNCEMENTS: AnnouncementItem[] = [];
 
 export const INITIAL_EVENTS: UnionEvent[] = [
   {
-    id: 'evt-1',
-    title: 'National Delegates General Meeting (Demo)',
-    titleSi: 'ජාතික නියෝජිත මහා සභා රැස්වීම (නිරූපණ)',
-    titleTa: 'தேசிய பிரதிநிதிகள் பொதுக் கூட்டம் (மாதிரி)',
-    eventType: 'General Meeting',
-    date: '2026-12-12',
-    venue: 'Colombo 01 Institutional Auditorium (Demo Venue)',
+    id: 'evt-62nd-conference-2026',
+    title: '62nd Annual General Conference of SLPTSU',
+    titleSi: 'ශ්‍රී ලංකා තැපැල් හා විදුලි සංදේශ සේවා සංගමයේ 62 වන මහා සම්මේලනය',
+    titleTa: 'இலங்கை அஞ்சல் மற்றும் தொலைத்தொடர்பு சேவை சங்கத்தின் 62வது ஆண்டு பொது மாநாடு',
+    eventType: 'Annual Meeting',
+    date: '2026-11-30',
+    venue: 'කොළඹ 01 සංචාරක අමාත්‍යාංශ ටවර්ස් ගොඩනැගිල්ලේ පිහිටි ශ්‍රවණගාරයේදී',
     description:
-      'Demonstration event entry illustrating national delegate convening, executive committee reporting, and policy deliberations.',
+      'The 62nd Annual General Conference of the Sri Lanka Postal and Telecommunication Service Union will be held on November 30, 2026, from 9:00 AM to 3:30 PM at the Auditorium, Ministry of Tourism Towers, Colombo 01, under the patronage of Chief President K.M. Chinthaka Bandara, with the participation of Hon. Minister of Health and Mass Media Dr. Nalinda Jayatissa, Deputy Minister of Mass Media Dr. Kaushalya Ariyaratne, Secretary to the Ministry of Health and Mass Media Dr. Anil Jasinghe, Postmaster General Ruwan Sathkumara, and Commissioner General of Labour.',
     descriptionSi:
-      'ජාතික නියෝජිත රැස්වීම, විධායක කමිටු වාර්තා ඉදිරිපත් කිරීම සහ ප්‍රතිපත්ති සාකච්ඡා සඳහා වන ආදර්ශ වැඩසටහන් සටහන.',
+      'ශ්‍රී ලංකා තැපැල් හා විදුලි සංදේශ සේවා සංගමයේ 62 වන මහා සම්මේලනය 2026 නොවැම්බර් මස 30 වන දින පෙ.ව. 9.00 සිට ප.ව. 3.30 දක්වා කොළඹ 01 සංචාරක අමාත්‍යාංශ ටවර්ස් ගොඩනැගිල්ලේ පිහිටි ශ්‍රවණගාරයේදී පැවැත්වේ.\n\nසංගමයේ ප්‍රධාන සභාපති ගරු කේ. එම්. චින්තක බණ්ඩාර මහතාගේ ප්‍රධානත්වයෙන්, ගරු සෞඛ්‍ය හා ජනමාධ්‍ය අමාත්‍ය වෛද්‍ය නලින්ද ජයතිස්ස මැතිතුමා, ගරු ජනමාධ්‍ය නියෝජ්‍ය අමාත්‍ය ආචාර්ය කෞෂල්‍ය අරියරත්න මැතිතුමිය, සෞඛ්‍ය හා ජනමාධ්‍ය අමාත්‍යාංශයේ ලේකම් වෛද්‍ය අනිල් ජාසිංහ මැතිතුමා, තැපැල්පති රුවන් සත්කුමාර මැතිතුමා, කම්කරු කොමසාරිස් ජනරාල් නීතිඥ වටියාපදී මැතිතුමිය ඇතුළු සම්භාවනීය අමුත්තන්ගේ සහභාගීත්වයෙන් මෙම මහා සම්මේලනය පැවැත්වේ.\n\nමෙම අවස්ථාව සඳහා සහභාගී වන මෙන් ඔබ ඔබට ඉතා ගෞරවයෙන් යුතුව ආරාධනා කර සිටිමු.',
     descriptionTa:
-      'தேசிய பிரதிநிதிகள் கூட்டம், செயற்குழு அறிக்கை சமர்ப்பிப்பு மற்றும் கொள்கை விவாதங்களை விளக்கும் மாதிரி நிகழ்வு.',
-    imageUrl: UNION_IMAGES.meeting,
+      'இலங்கை அஞ்சல் மற்றும் தொலைத்தொடர்பு சேவை சங்கத்தின் 62வது ஆண்டு பொது மாநாடு 2026 நவம்பர் 30 அன்று காலை 9.00 மணி முதல் பிற்பகல் 3.30 மணி வரை கொழும்பு 01 சுற்றுலாத்துறை அமைச்சக டவர்ஸ் கட்டிடத்தில் அமைந்துள்ள கேட்போர் கூடத்தில் சங்கத்தின் தலைமைத் தலைவர் திரு. கே. எம். சிந்தக பண்டார அவர்களின் தலைமையில், கௌரவ சுகாதாரம் மற்றும் வெகுஜன ஊடகத்துறை அமைச்சர் மருத்துவர் நளிந்த ஜயதிஸ்ஸ, வெகுஜன ஊடகத்துறை பிரதி அமைச்சர் டாக்டர் கௌசல்யா அரியரத்ன, செயலாளர் மருத்துவர் அனில் ஜாசிங்க, தபால் மா அதிபர் ருவன் சத்குமார மற்றும் தொழிலாளர் ஆணையாளர் ஜெனரல் ஆகியோரின் பங்கேற்புடன் நடைபெறவுள்ளது.',
+    imageUrl: '/assets/aistudio/WhatsApp_Image_2026-11-29_at_10.38.50_AM_ad0674a5.jpeg',
     published: true,
     sourceLanguage: 'si',
     translationStatus: 'Approved',
-    translationApprovedBy: 'M.M.A.N. Jayashantha (Demo)',
-    isDemo: true,
-  },
-  {
-    id: 'evt-2',
-    title: 'Postal Administrative Law & Disciplinary Procedures Workshop (Demo)',
-    titleSi: 'තැපැල් පරිපාලන නීතිය සහ විනය ක්‍රියාපටිපාටි වැඩමුළුව (නිරූපණ)',
-    titleTa: 'அஞ்சல் நிர்வாகச் சட்டம் மற்றும் ஒழுக்காற்று நடைமுறைகள் செயலமர்வு (மாதிரி)',
-    eventType: 'Training Programme',
-    date: '2026-12-20',
-    venue: 'Kandy Regional Training Centre (Demo Venue)',
-    description:
-      'Demonstration capacity-building seminar for Sub Postmasters and Postmasters on departmental establishments code procedures.',
-    descriptionSi:
-      'උප තැපැල් ස්ථානාධිපතිවරුන් සහ තැපැල් ස්ථානාධිපතිවරුන් සඳහා ආයතන සංග්‍රහ ක්‍රියාපටිපාටි පිළිබඳ ආදර්ශ පුහුණු වැඩමුළුව.',
-    descriptionTa:
-      'துணை அஞ்சல் அதிபர்கள் மற்றும் அஞ்சல் அதிபர்களுக்கான தாபன விதிக்கோவை நடைமுறைகள் குறித்த மாதிரி பயிற்சி செயலமர்வு.',
-    imageUrl: UNION_IMAGES.workshop,
-    published: true,
-    sourceLanguage: 'si',
-    translationStatus: 'Approved',
-    translationApprovedBy: 'M.M.A.N. Jayashantha (Demo)',
-    isDemo: true,
-  },
-  {
-    id: 'evt-3',
-    title: 'Divitura Annual Children’s Scholarship Awards Ceremony (Demo)',
-    titleSi: 'දිවිතුර වාර්ෂික සාමාජික දරු ශිෂ්‍යත්ව ප්‍රදානෝත්සවය (නිරූපණ)',
-    titleTa: 'திவிதுர வருடாந்த உறுப்பினர் பிள்ளைகள் புலமைப்பரிசில் விழா (மாதிரி)',
-    eventType: 'Welfare Event',
-    date: '2027-01-18',
-    venue: 'Colombo 01 (Demo Venue)',
-    description:
-      'Demonstration welfare event recognizing academic achievements of members’ children under the Divitura Welfare Fund.',
-    descriptionSi:
-      'දිවිතුර සුබසාධන අරමුදල යටතේ සාමාජික දරුවන්ගේ අධ්‍යාපනික ජයග්‍රහණ ඇගයීමේ ආදර්ශ සුබසාධන උත්සවය.',
-    descriptionTa:
-      'திவிதுர நலன்புரி நிதியத்தின் கீழ் உறுப்பினர்களின் பிள்ளைகளின் கல்விச் சாதனைகளைப் பாராட்டும் மாதிரி நலன்புரி நிகழ்வு.',
-    imageUrl: UNION_IMAGES.postbox,
-    published: true,
-    sourceLanguage: 'si',
-    translationStatus: 'Approved',
-    translationApprovedBy: 'M.M.A.N. Jayashantha (Demo)',
-    isDemo: true,
+    isDemo: false,
   },
 ];
 

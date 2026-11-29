@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LogIn, ShieldCheck } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import {
   RIBBON_TABS,
@@ -36,8 +36,6 @@ export function Header({ currentPath, onNavigateRoute }: HeaderProps) {
     window.addEventListener('scroll', handleScroll, options);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
-
-  const adminLoginLabel = lang === 'si' ? 'පරිපාලක පිවිසුම' : lang === 'ta' ? 'நிர்வாகி உள்நுழைவு' : 'Admin Login';
 
   return (
     <header
@@ -78,7 +76,7 @@ export function Header({ currentPath, onNavigateRoute }: HeaderProps) {
               </div>
             </a>
 
-            {/* Right Controls: Language Selector + Member Login + Admin Login Buttons */}
+            {/* Right Controls: Language Selector + Member Login Buttons */}
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               <LanguageSwitcher variant="dark" />
 
@@ -94,20 +92,6 @@ export function Header({ currentPath, onNavigateRoute }: HeaderProps) {
               >
                 <LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" aria-hidden="true" />
                 <span>{t.nav.memberLogin}</span>
-              </a>
-
-              {/* Admin Login Button */}
-              <a
-                href="/admin/login"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigateRoute('/admin/login');
-                }}
-                title={t.auth.adminLoginSubtitle}
-                className="inline-flex items-center justify-center gap-1.5 bg-[#5E050D] hover:bg-[#450309] active:bg-[#320206] text-white border border-white/25 text-xs sm:text-[13px] font-bold px-3 sm:px-3.5 min-h-[38px] sm:min-h-[40px] rounded-sm shadow-xs transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 text-white/90" aria-hidden="true" />
-                <span>{adminLoginLabel}</span>
               </a>
             </div>
           </div>

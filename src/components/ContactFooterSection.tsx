@@ -545,20 +545,6 @@ export function SiteFooter({
               © {new Date().getFullYear()} Sri Lanka Postal and Telecommunication Service Union
               (SLPTSU). All rights reserved.
             </p>
-            <span className="hidden sm:inline text-white/25" aria-hidden="true">
-              |
-            </span>
-            {/* Discreet, Separate Central Administration Login Access Point */}
-            <a
-              href="/admin/login"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigateRoute('/admin/login');
-              }}
-              className="text-white/50 hover:text-white/90 transition-colors underline-offset-4 hover:underline"
-            >
-              {t.nav.adminPortal}
-            </a>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">

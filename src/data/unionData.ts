@@ -13,7 +13,7 @@ import type {
 
 export const UNION_IMAGES = {
   hero: '/assets/aistudio/1795581919379_de608c8b.jpg',
-  about: '/src/assets/images/about_postal_solidarity_1795569627371.jpg',
+  about: '/assets/aistudio/WhatsApp_Image_2026-11-29_at_10.08.38_AM_abb118b4.jpeg',
   meeting: '/src/assets/images/news_general_meeting_1795569625784.jpg',
   workshop: '/src/assets/images/news_training_workshop_1795569625649.jpg',
   postbox: '/src/assets/images/news_heritage_postbox_1795569625951.jpg',
