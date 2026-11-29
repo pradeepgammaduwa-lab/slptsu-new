@@ -16,6 +16,7 @@ import {
   X,
   CheckCircle2,
   MapPin,
+  Download,
 } from 'lucide-react';
 import type { AnnouncementItem, NewsArticle, UnionEvent } from '../types';
 import { useLanguage } from '../context/LanguageContext';
@@ -39,6 +40,7 @@ export function HomePage({
 }: HomePageProps) {
   const { lang, t } = useLanguage();
   const [readingArticle, setReadingArticle] = useState<NewsArticle | null>(null);
+  const [showPdfViewer, setShowPdfViewer] = useState<boolean>(false);
 
   const isApproved = (status?: string) => !status || status === 'Approved';
 
@@ -186,7 +188,85 @@ export function HomePage({
         </div>
       </section>
 
-      {/* 3. LATEST NEWS, IMPORTANT ANNOUNCEMENTS & UPCOMING EVENTS */}
+      {/* 3. 62nd ANNUAL GENERAL CONFERENCE E-MAGAZINE SECTION */}
+      <section id="emagazine" className="py-20 lg:py-24 bg-gradient-to-br from-[#800D1B] via-[#6B0B17] to-[#222222] text-white relative overflow-hidden">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            {/* Left Column: Magazine Cover Preview */}
+            <div className="lg:col-span-5 flex justify-center">
+              <div
+                onClick={() => setShowPdfViewer(true)}
+                className="group relative bg-white/10 p-3 rounded-sm border border-white/20 shadow-2xl cursor-pointer transform transition-transform duration-300 hover:scale-[1.02]"
+                title="සඟරාව කියවන්න / Read E-Magazine"
+              >
+                <div className="absolute top-5 right-5 z-20 bg-[#B51224] text-white text-xs font-extrabold px-3 py-1 rounded-sm shadow-md uppercase tracking-wider">
+                  2026 නොවැම්බර් 30
+                </div>
+                <div className="aspect-[3/4] w-full max-w-[360px] bg-neutral-900 rounded-sm overflow-hidden border border-white/10">
+                  <SafeImage
+                    src="/assets/aistudio/Gemini_Generated_Image_yf4k7syf4k7syf4k_329e1d64.jpg"
+                    alt="62 වන මහා සම්මේලනය – සමරු සංග්‍රහය"
+                    className="w-full h-full object-cover group-hover:opacity-95 transition-opacity"
+                    fallbackLabel="62 වන මහා සම්මේලනය – සමරු සංග්‍රහය"
+                  />
+                </div>
+                <div className="absolute inset-x-3 bottom-3 bg-black/80 backdrop-blur-xs py-2.5 px-4 rounded-xs text-center text-xs font-semibold text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                  <FileText className="w-4 h-4 text-[#F4A3AC]" />
+                  <span>සඟරාව කියවන්න (පිටු 13) / Read E-Magazine</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Title, Description & Action Buttons */}
+            <div className="lg:col-span-7">
+              <div className="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-sm text-xs font-semibold uppercase tracking-widest text-[#F4A3AC] mb-4">
+                <span>ඩිජිටල් සමරු සංග්‍රහය · Digital Souvenir E-Magazine</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white tracking-tight leading-[1.2] mb-3">
+                62 වන මහා සම්මේලනය – සමරු සංග්‍රහය
+              </h2>
+              <p className="text-lg font-semibold text-white/90 mb-5">
+                ශ්‍රී ලංකා තැපැල් හා විදුලි සංදේශ සේවා සංගමය
+              </p>
+              <p className="text-base sm:text-lg text-white/80 leading-[1.8] mb-8">
+                සංගමයේ ඉතිහාසය, සංවිධානික කටයුතු, සාමාජික අයිතිවාසිකම්, සුබසාධන කටයුතු සහ අනාගත දැක්ම ඇතුළත් ඩිජිටල් සමරු සංග්‍රහය. (පිටු 13 කින් යුත් සම්පූර්ණ සංස්කරණය)
+              </p>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={() => setShowPdfViewer(true)}
+                  className="inline-flex items-center gap-2.5 bg-white hover:bg-neutral-100 text-[#800D1B] text-sm sm:text-base font-bold px-7 py-4 rounded-sm shadow-lg transition-colors cursor-pointer"
+                >
+                  <FileText className="w-5 h-5 text-[#B51224]" />
+                  <span>සඟරාව කියවන්න</span>
+                </button>
+
+                <a
+                  href="/assets/aistudio/slptsu_5f1fb03b.pdf"
+                  download="SLPTSU_62nd_Conference_Souvenir.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/40 text-sm sm:text-base font-semibold px-7 py-4 rounded-sm transition-colors cursor-pointer"
+                >
+                  <Download className="w-5 h-5" />
+                  <span>PDF බාගත කරන්න</span>
+                </a>
+              </div>
+
+              <div className="mt-8 pt-6 border-t border-white/15 flex flex-wrap items-center gap-6 text-xs text-white/70 font-medium">
+                <span>නිකුත් කළ දිනය: 2026 නොවැම්බර් 30</span>
+                <span aria-hidden="true">·</span>
+                <span>පිටු ගණන: 13</span>
+                <span aria-hidden="true">·</span>
+                <span>නිල ලේඛනය</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. LATEST NEWS, IMPORTANT ANNOUNCEMENTS & UPCOMING EVENTS */}
       <section id="home-news" className="py-16 lg:py-20 bg-[#F5F5F5] border-b border-neutral-200/80">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
@@ -601,6 +681,62 @@ export function HomePage({
             </div>
           );
         })()}
+
+      {/* PDF Viewer Modal */}
+      {showPdfViewer && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="pdf-viewer-title"
+          className="fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-2 sm:p-6"
+        >
+          <div className="bg-white rounded-sm max-w-5xl w-full h-[92vh] flex flex-col border border-neutral-200 shadow-2xl overflow-hidden">
+            <div className="flex items-center justify-between px-6 py-4 bg-[#800D1B] text-white">
+              <div>
+                <h3 id="pdf-viewer-title" className="text-base sm:text-lg font-bold">
+                  62 වන මහා සම්මේලනය – සමරු සංග්‍රහය (පිටු 13)
+                </h3>
+                <p className="text-xs text-white/80">
+                  ශ්‍රී ලංකා තැපැල් හා විදුලි සංදේශ සේවා සංගමය · 2026 නොවැම්බර් 30
+                </p>
+              </div>
+              <div className="flex items-center gap-3">
+                <a
+                  href="/assets/aistudio/slptsu_5f1fb03b.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-2 rounded-sm transition-colors"
+                >
+                  New Tab
+                </a>
+                <a
+                  href="/assets/aistudio/slptsu_5f1fb03b.pdf"
+                  download="SLPTSU_62nd_Conference_Souvenir.pdf"
+                  className="bg-white text-[#800D1B] hover:bg-neutral-100 text-xs font-semibold px-3 py-2 rounded-sm transition-colors"
+                >
+                  Download PDF
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setShowPdfViewer(false)}
+                  aria-label="Close PDF Viewer"
+                  className="p-1.5 text-white/80 hover:text-white cursor-pointer"
+                >
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 bg-neutral-900 overflow-hidden relative">
+              <iframe
+                src="/assets/aistudio/slptsu_5f1fb03b.pdf#toolbar=1&view=FitH"
+                className="w-full h-full border-0"
+                title="SLPTSU 62nd Annual General Conference Souvenir PDF"
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
