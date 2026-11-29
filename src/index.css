@@ -25,6 +25,14 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  body {
+    min-width: 1200px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 0;
+    padding: 0;
+  }
+
   /* Language-specific Unicode script rendering protection (prevents broken Sinhala/Tamil conjuncts & diacritic clipping) */
   html[lang="si"] {
     font-family: "Noto Sans Sinhala", "Iskoola Pota", "Nirmala UI", "Sinhala Sangam MN", "Sinhala MN", "LKLUG", "Plus Jakarta Sans", sans-serif;
