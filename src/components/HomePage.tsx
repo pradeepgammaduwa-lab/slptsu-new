@@ -202,7 +202,7 @@ export function HomePage({
                 <div className="absolute top-5 right-5 z-20 bg-[#B51224] text-white text-xs font-extrabold px-3 py-1 rounded-sm shadow-md uppercase tracking-wider">
                   2026 නොවැම්බර් 30
                 </div>
-                <div className="aspect-[3/4] w-full max-w-[360px] bg-neutral-900 rounded-sm overflow-hidden border border-white/10">
+                <div className="aspect-[3/4] w-full max-w-[320px] bg-neutral-900 rounded-sm overflow-hidden border border-white/10 mx-auto">
                   <SafeImage
                     src="/assets/aistudio/Gemini_Generated_Image_yf4k7syf4k7syf4k_329e1d64.jpg"
                     alt="62 වන මහා සම්මේලනය – සමරු සංග්‍රහය"

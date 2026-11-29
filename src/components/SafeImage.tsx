@@ -6,9 +6,10 @@ interface SafeImageProps {
   alt: string;
   className?: string;
   fallbackLabel?: string;
+  priority?: boolean;
 }
 
-export function SafeImage({ src, alt, className = '', fallbackLabel }: SafeImageProps) {
+export function SafeImage({ src, alt, className = '', fallbackLabel, priority = false }: SafeImageProps) {
   const [hasError, setHasError] = useState(false);
 
   if (hasError || !src) {
@@ -30,6 +31,9 @@ export function SafeImage({ src, alt, className = '', fallbackLabel }: SafeImage
     <img
       src={src}
       alt={alt}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      {...(priority ? { fetchPriority: 'high' } : {})}
       referrerPolicy="no-referrer"
       onError={() => setHasError(true)}
       className={className}
