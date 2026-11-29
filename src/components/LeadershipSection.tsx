@@ -75,11 +75,6 @@ export function LeadershipSection({
             <h2 className="text-3xl sm:text-4xl font-extrabold text-[#222222] tracking-tight mb-3">
               අපගේ වත්මන් නායකත්වය
             </h2>
-            <p className="text-[15px] text-neutral-600 leading-relaxed">
-              Principal executive officers leading the Sri Lanka Postal and Telecommunication
-              Service Union. Official portraits can be uploaded directly by authorized union
-              administrators.
-            </p>
           </div>
           {isAdmin && (
             <p className="text-xs font-medium text-[#800D1B] bg-[#B51224]/6 border border-[#B51224]/25 px-3.5 py-2 rounded-sm">

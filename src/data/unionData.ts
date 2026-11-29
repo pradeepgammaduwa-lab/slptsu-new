@@ -153,24 +153,28 @@ export const INITIAL_LEADERS: Leader[] = [
     roleEn: 'Chief President',
     roleSi: 'ප්‍රධාන සභාපති',
     name: 'K.M. Chinthaka Bandara',
+    photoUrl: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_5.15.05_AM_1a9cc7a9.jpeg',
   },
   {
     id: 'general-secretary',
     roleEn: 'General Secretary',
     roleSi: 'ප්‍රධාන ලේකම්',
     name: 'G.K.P. Dharmadasa',
+    photoUrl: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_5.15.06_AM_53941d84.jpeg',
   },
   {
     id: 'chief-treasurer',
     roleEn: 'Chief Treasurer',
     roleSi: 'ප්‍රධාන භාණ්ඩාගාරික',
     name: 'H.G. Pradeep Kumara',
+    photoUrl: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_5.15.06_AM__1__5715aa2b.jpeg',
   },
   {
     id: 'chief-editor',
     roleEn: 'Chief Editor',
     roleSi: 'ප්‍රධාන සංස්කාරක',
     name: 'M.M.A.N. Jayashantha',
+    photoUrl: '/assets/aistudio/WhatsApp_Image_2026-11-30_at_5.15.06_AM__2__ca364fe9.jpeg',
   },
 ];
 
