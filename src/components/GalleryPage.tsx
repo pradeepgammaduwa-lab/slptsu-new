@@ -86,7 +86,7 @@ export function GalleryPage() {
             <div
               key={img.id}
               onClick={() => setSelectedImage(img)}
-              className="group bg-white rounded-sm overflow-hidden border border-neutral-200 shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col"
+              className="group bg-white rounded-sm overflow-hidden border border-neutral-200 shadow-xs hover:shadow-xl transition-all duration-300 cursor-pointer"
             >
               <div className="aspect-[4/3] bg-neutral-900 overflow-hidden relative">
                 <SafeImage
@@ -100,12 +100,6 @@ export function GalleryPage() {
                     <ZoomIn className="w-5 h-5 text-white" />
                   </div>
                 </div>
-              </div>
-              <div className="p-4 flex-1 flex flex-col justify-between bg-white">
-                <p className="text-xs font-bold text-[#222222] group-hover:text-[#B51224] transition-colors line-clamp-2">
-                  {img.title}
-                </p>
-                <span className="text-[11px] font-mono text-neutral-400 mt-2">SLPTSU Archive</span>
               </div>
             </div>
           ))}

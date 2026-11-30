@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LogIn } from 'lucide-react';
+import { LogIn, Search } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import {
   RIBBON_TABS,
@@ -9,6 +9,7 @@ import {
 } from '../data/ribbonConfig';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { UnionLogo } from './UnionLogo';
+import { SiteSearchModal } from './SiteSearchModal';
 import { safeGetScrollY, supportsPassiveEvents } from '../utils/browserCompat';
 
 interface HeaderProps {
@@ -22,6 +23,7 @@ export function Header({ currentPath, onNavigateRoute }: HeaderProps) {
     getTabForRoute(currentPath)
   );
   const [scrolled, setScrolled] = useState<boolean>(false);
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
 
   /* Keep selected Ribbon tab synchronized when navigating via URL, footer, or homepage links */
   useEffect(() => {
@@ -76,8 +78,19 @@ export function Header({ currentPath, onNavigateRoute }: HeaderProps) {
               </div>
             </a>
 
-            {/* Right Controls: Language Selector + Member Login Buttons */}
+            {/* Right Controls: Search, Language Selector + Member Login Buttons */}
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+              {/* Search Button */}
+              <button
+                type="button"
+                onClick={() => setIsSearchOpen(true)}
+                title={lang === 'si' ? 'වෙබ් අඩවිය තුළ සෙවීම' : 'Search Website'}
+                className="inline-flex items-center justify-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-xs sm:text-[13px] font-bold px-3 sm:px-3.5 min-h-[38px] sm:min-h-[40px] rounded-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white cursor-pointer"
+              >
+                <Search className="w-4 h-4 text-white" aria-hidden="true" />
+                <span className="hidden sm:inline">{lang === 'si' ? 'සොයන්න' : lang === 'ta' ? 'தேடு' : 'Search'}</span>
+              </button>
+
               <LanguageSwitcher variant="dark" />
 
               {/* Member Login Button */}
@@ -142,6 +155,12 @@ export function Header({ currentPath, onNavigateRoute }: HeaderProps) {
           </nav>
         </div>
       </div>
+
+      <SiteSearchModal
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        onNavigateRoute={onNavigateRoute}
+      />
     </header>
   );
 }
