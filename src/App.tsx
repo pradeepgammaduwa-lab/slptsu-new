@@ -26,6 +26,7 @@ import { MembershipSection } from './components/MembershipSection';
 import { NewsSection } from './components/NewsSection';
 import { PublicationsSection } from './components/PublicationsSection';
 import { EventsPage } from './components/EventsPage';
+import { GalleryPage } from './components/GalleryPage';
 import { ContactSection, SiteFooter } from './components/ContactFooterSection';
 import { AdminLoginPage } from './components/admin/AdminLoginPage';
 import { AdminDashboardLayout } from './components/admin/AdminDashboardLayout';
@@ -43,6 +44,7 @@ const PUBLIC_ROUTES = new Set([
   '/news',
   '/documents',
   '/events',
+  '/gallery',
   '/contact',
 ]);
 
@@ -326,6 +328,9 @@ function SlptsuRouterApp() {
             <EventsPage events={events} initialView={eventsViewMode} />
           </>
         );
+
+      case '/gallery':
+        return <GalleryPage />;
 
       case '/contact':
         return (
