@@ -223,9 +223,9 @@ export function HomePage({
                 <div className="aspect-[3/4] w-full max-w-[320px] bg-neutral-900 rounded-sm overflow-hidden border border-white/10 mx-auto">
                   <SafeImage
                     src="/assets/aistudio/Gemini_Generated_Image_yf4k7syf4k7syf4k_329e1d64.jpg"
-                    alt="62 වන මහා සම්මේලනය – සමරු සංග්‍රහය"
+                    alt="62 වන මහා සම්මේලනය – තැපැල් මතය"
                     className="w-full h-full object-cover group-hover:opacity-95 transition-opacity"
-                    fallbackLabel="62 වන මහා සම්මේලනය – සමරු සංග්‍රහය"
+                    fallbackLabel="62 වන මහා සම්මේලනය – තැපැල් මතය"
                   />
                 </div>
                 <div className="absolute inset-x-3 bottom-3 bg-black/80 backdrop-blur-xs py-2.5 px-4 rounded-xs text-center text-xs font-semibold text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
@@ -238,16 +238,16 @@ export function HomePage({
             {/* Right Column: Title, Description & Action Buttons */}
             <div className="lg:col-span-7">
               <div className="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-sm text-xs font-semibold uppercase tracking-widest text-[#F4A3AC] mb-4">
-                <span>ඩිජිටල් සමරු සංග්‍රහය · Digital Souvenir E-Magazine</span>
+                <span>තැපැල් මතය · Digital Souvenir E-Magazine</span>
               </div>
               <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white tracking-tight leading-[1.2] mb-3">
-                62 වන මහා සම්මේලනය – සමරු සංග්‍රහය
+                62 වන මහා සම්මේලනය – තැපැල් මතය
               </h2>
               <p className="text-lg font-semibold text-white/90 mb-5">
                 ශ්‍රී ලංකා තැපැල් හා විදුලි සංදේශ සේවා සංගමය
               </p>
               <p className="text-base sm:text-lg text-white/80 leading-[1.8] mb-8">
-                සංගමයේ ඉතිහාසය, සංවිධානික කටයුතු, සාමාජික අයිතිවාසිකම්, සුබසාධන කටයුතු සහ අනාගත දැක්ම ඇතුළත් ඩිජිටල් සමරු සංග්‍රහය. (පිටු 62 කින් යුත් සම්පූර්ණ සංස්කරණය)
+                සංගමයේ ඉතිහාසය, සංවිධානික කටයුතු, සාමාජික අයිතිවාසිකම්, සුබසාධන කටයුතු සහ අනාගත දැක්ම ඇතුළත් තැපැල් මතය ඩිජිටල් සමරු සංග්‍රහය. (පිටු 62 කින් යුත් සම්පූර්ණ සංස්කරණය)
               </p>
 
               <div className="flex flex-wrap items-center gap-4">
@@ -711,7 +711,7 @@ export function HomePage({
             <div className="flex items-center justify-between px-6 py-4 bg-[#800D1B] text-white">
               <div>
                 <h3 id="pdf-viewer-title" className="text-base sm:text-lg font-bold">
-                  62 වන මහා සම්මේලනය – සමරු සංග්‍රහය (පිටු 62)
+                  62 වන මහා සම්මේලනය – තැපැල් මතය (පිටු 62)
                 </h3>
                 <p className="text-xs text-white/80">
                   ශ්‍රී ලංකා තැපැල් හා විදුලි සංදේශ සේවා සංගමය · 2026 නොවැම්බර් 30

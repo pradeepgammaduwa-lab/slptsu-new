@@ -10,6 +10,7 @@ export type RibbonTabId =
   | 'news'
   | 'documents'
   | 'events'
+  | 'gallery'
   | 'contact';
 
 export type RibbonIconId =
@@ -720,6 +721,39 @@ export const RIBBON_TABS: RibbonTabDefinition[] = [
     ],
   },
   {
+    id: 'gallery',
+    defaultRoute: '/gallery',
+    label: {
+      si: 'ගැලරිය',
+      ta: 'படத்தொகுப்பு',
+      en: 'Gallery',
+    },
+    tooltip: {
+      si: 'සංගමයේ ඡායාරූප ගැලරිය සහ විශේෂ අවස්ථා',
+      ta: 'சங்க புகைப்படத் தொகுப்பு மற்றும் சிறப்புக் காட்சிகள்',
+      en: 'SLPTSU official photo gallery and historical archives',
+    },
+    groups: [
+      {
+        id: 'gallery-group',
+        label: { si: 'ඡායාරූප', ta: 'படங்கள்', en: 'Photos' },
+        commands: [
+          {
+            id: 'gallery-main',
+            icon: 'images',
+            label: { si: 'ඡායාරූප ගැලරිය', ta: 'புகைப்படத் தொகுப்பு', en: 'Photo Gallery' },
+            tooltip: {
+              si: 'සියලුම සංගම් ඡායාරූප එකතුව බලන්න',
+              ta: 'அனைத்து சங்க புகைப்படத் தொகுப்பையும் பார்க்கவும்',
+              en: 'View all union event photos and historical archives',
+            },
+            route: '/gallery',
+          },
+        ],
+      },
+    ],
+  },
+  {
     id: 'contact',
     defaultRoute: '/contact',
     label: {
@@ -797,6 +831,8 @@ export function getTabForRoute(route: string): RibbonTabId {
       return 'documents';
     case '/events':
       return 'events';
+    case '/gallery':
+      return 'gallery';
     case '/contact':
       return 'contact';
     case '/':
@@ -823,6 +859,8 @@ export function getDefaultCommandForRoute(route: string): string {
       return 'doc-downloads';
     case '/events':
       return 'events-upcoming';
+    case '/gallery':
+      return 'gallery-main';
     case '/contact':
       return 'contact-info';
     case '/':
