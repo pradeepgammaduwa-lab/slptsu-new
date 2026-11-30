@@ -42,6 +42,24 @@ export function HomePage({
   const [readingArticle, setReadingArticle] = useState<NewsArticle | null>(null);
   const [showPdfViewer, setShowPdfViewer] = useState<boolean>(false);
 
+  const handleDownloadPdf = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    try {
+      const response = await fetch('/assets/aistudio/slptsu_compressed_9f8ba2c2.pdf');
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'SLPTSU_62nd_Conference_Souvenir_62Pages.pdf';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    } catch {
+      window.open('/assets/aistudio/slptsu_compressed_9f8ba2c2.pdf', '_blank');
+    }
+  };
+
   const isApproved = (status?: string) => !status || status === 'Approved';
 
   const latestArticles = articles
@@ -212,7 +230,7 @@ export function HomePage({
                 </div>
                 <div className="absolute inset-x-3 bottom-3 bg-black/80 backdrop-blur-xs py-2.5 px-4 rounded-xs text-center text-xs font-semibold text-white opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                   <FileText className="w-4 h-4 text-[#F4A3AC]" />
-                  <span>සඟරාව කියවන්න (පිටු 13) / Read E-Magazine</span>
+                  <span>සඟරාව කියවන්න (පිටු 62) / Read E-Magazine</span>
                 </div>
               </div>
             </div>
@@ -229,7 +247,7 @@ export function HomePage({
                 ශ්‍රී ලංකා තැපැල් හා විදුලි සංදේශ සේවා සංගමය
               </p>
               <p className="text-base sm:text-lg text-white/80 leading-[1.8] mb-8">
-                සංගමයේ ඉතිහාසය, සංවිධානික කටයුතු, සාමාජික අයිතිවාසිකම්, සුබසාධන කටයුතු සහ අනාගත දැක්ම ඇතුළත් ඩිජිටල් සමරු සංග්‍රහය. (පිටු 13 කින් යුත් සම්පූර්ණ සංස්කරණය)
+                සංගමයේ ඉතිහාසය, සංවිධානික කටයුතු, සාමාජික අයිතිවාසිකම්, සුබසාධන කටයුතු සහ අනාගත දැක්ම ඇතුළත් ඩිජිටල් සමරු සංග්‍රහය. (පිටු 62 කින් යුත් සම්පූර්ණ සංස්කරණය)
               </p>
 
               <div className="flex flex-wrap items-center gap-4">
@@ -243,10 +261,9 @@ export function HomePage({
                 </button>
 
                 <a
-                  href="/assets/aistudio/slptsu_5f1fb03b.pdf"
-                  download="SLPTSU_62nd_Conference_Souvenir.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="/assets/aistudio/slptsu_compressed_9f8ba2c2.pdf"
+                  download="SLPTSU_62nd_Conference_Souvenir_62Pages.pdf"
+                  onClick={handleDownloadPdf}
                   className="inline-flex items-center gap-2.5 bg-white/10 hover:bg-white/20 text-white border border-white/40 text-sm sm:text-base font-semibold px-7 py-4 rounded-sm transition-colors cursor-pointer"
                 >
                   <Download className="w-5 h-5" />
@@ -257,7 +274,7 @@ export function HomePage({
               <div className="mt-8 pt-6 border-t border-white/15 flex flex-wrap items-center gap-6 text-xs text-white/70 font-medium">
                 <span>නිකුත් කළ දිනය: 2026 නොවැම්බර් 30</span>
                 <span aria-hidden="true">·</span>
-                <span>පිටු ගණන: 13</span>
+                <span>පිටු ගණන: 62</span>
                 <span aria-hidden="true">·</span>
                 <span>නිල ලේඛනය</span>
               </div>
@@ -694,7 +711,7 @@ export function HomePage({
             <div className="flex items-center justify-between px-6 py-4 bg-[#800D1B] text-white">
               <div>
                 <h3 id="pdf-viewer-title" className="text-base sm:text-lg font-bold">
-                  62 වන මහා සම්මේලනය – සමරු සංග්‍රහය (පිටු 13)
+                  62 වන මහා සම්මේලනය – සමරු සංග්‍රහය (පිටු 62)
                 </h3>
                 <p className="text-xs text-white/80">
                   ශ්‍රී ලංකා තැපැල් හා විදුලි සංදේශ සේවා සංගමය · 2026 නොවැම්බර් 30
@@ -702,7 +719,7 @@ export function HomePage({
               </div>
               <div className="flex items-center gap-3">
                 <a
-                  href="/assets/aistudio/slptsu_5f1fb03b.pdf"
+                  href="/assets/aistudio/slptsu_compressed_9f8ba2c2.pdf"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-3 py-2 rounded-sm transition-colors"
@@ -710,9 +727,10 @@ export function HomePage({
                   New Tab
                 </a>
                 <a
-                  href="/assets/aistudio/slptsu_5f1fb03b.pdf"
-                  download="SLPTSU_62nd_Conference_Souvenir.pdf"
-                  className="bg-white text-[#800D1B] hover:bg-neutral-100 text-xs font-semibold px-3 py-2 rounded-sm transition-colors"
+                  href="/assets/aistudio/slptsu_compressed_9f8ba2c2.pdf"
+                  download="SLPTSU_62nd_Conference_Souvenir_62Pages.pdf"
+                  onClick={handleDownloadPdf}
+                  className="bg-white text-[#800D1B] hover:bg-neutral-100 text-xs font-semibold px-3 py-2 rounded-sm transition-colors cursor-pointer"
                 >
                   Download PDF
                 </a>
@@ -729,7 +747,7 @@ export function HomePage({
 
             <div className="flex-1 bg-neutral-900 overflow-hidden relative">
               <iframe
-                src="/assets/aistudio/slptsu_5f1fb03b.pdf#toolbar=1&view=FitH"
+                src="/assets/aistudio/slptsu_compressed_9f8ba2c2.pdf#toolbar=1&view=FitH"
                 className="w-full h-full border-0"
                 title="SLPTSU 62nd Annual General Conference Souvenir PDF"
               />
